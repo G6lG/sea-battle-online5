@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sea Battle Online | Морской бой</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #1a252f;
+            --ocean: #1a5276;
+            --ship: #7d3c98;
+            --hit: #e74c3c;
+            --miss: #3498db;
+            --sunk: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes fire {
+            0% { box-shadow: 0 0 5px var(--hit); }
+            50% { box-shadow: 0 0 20px var(--hit); }
+            100% { box-shadow: 0 0 5px var(--hit); }
+        }
+        
+        /* Основные стили */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Хедер */
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(52, 152, 219, 0.3);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .header h1 {
+            font-size: 3.2rem;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2rem;
+            color: #bdc3c7;
+            margin-bottom: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            background: rgba(44, 62, 80, 0.7);
+            padding: 10px 20px;
+            border-radius: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .user-info span {
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #27ae60);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #d68910);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--accent), #c0392b);
+            color: white;
+        }
+        
+        /* Экран авторизации */
+        .auth-screen {
+            max-width: 500px;
+            margin: 50px auto;
+            background: rgba(26, 37, 47, 0.9);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            background: rgba(52, 73, 94, 0.7);
+            border: none;
+            color: #bdc3c7;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .auth-tab.active {
+            background: var(--secondary);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ecf0f1;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid rgba(52, 152, 219, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+        
+        .auth-message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .auth-message.success {
+            background: rgba(46, 204, 113, 0.2);
+            border: 1px solid var(--success);
+            color: #a9dfbf;
+            display: block;
+        }
+        
+        .auth-message.error {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid var(--accent);
+            color: #f5b7b1;
+            display: block;
+        }
+        
+        /* Лобби */
+        .lobby-screen {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .game-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .mode-card {
+            background: rgba(44, 62, 80, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        
+        .mode-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border-color: var(--secondary);
+        }
+        
+        .mode-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .mode-card p {
+            color: #bdc3c7;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+        
+        /* Панель друзей и чата */
+        .social-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .friends-list, .global-chat {
+            background: rgba(44, 62, 80, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .friend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(52, 73, 94, 0.5);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+        }
+        
+        .friend-item:hover {
+            background: rgba(52, 73, 94, 0.8);
+        }
+        
+        .friend-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        
+        .friend-status.online {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+        
+        .friend-status.offline {
+            background: #95a5a6;
+        }
+        
+        .friend-status.ingame {
+            background: var(--warning);
+            box-shadow: 0 0 10px var(--warning);
+        }
+        
+        .chat-messages {
+            height: 250px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .chat-message {
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: rgba(52, 152, 219, 0.2);
+        }
+        
+        .chat-message.own {
+            background: rgba(46, 204, 113, 0.2);
+            text-align: right;
+        }
+        
+        .chat-message .sender {
+            font-weight: bold;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid rgba(52, 152, 219, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        /* Игровой экран */
+        .game-screen {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(44, 62, 80, 0.7);
+            border-radius: 15px;
+        }
+        
+        .game-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .game-status {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--secondary);
+            animation: pulse 2s infinite;
+        }
+        
+        .game-timer, .game-turn {
+            color: #bdc3c7;
+        }
+        
+        .game-boards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 1100px) {
+            .game-boards {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .board-container {
+            background: rgba(44, 62, 80, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .board-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            gap: 2px;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto;
+            border: 3px solid var(--secondary);
+            background: rgba(26, 82, 118, 0.5);
+            position: relative;
+        }
+        
+        @media (max-width: 600px) {
+            .game-board {
+                width: 300px;
+                height: 300px;
+            }
+        }
+        
+        .cell {
+            background: rgba(52, 152, 219, 0.2);
+            border: 1px solid rgba(52, 152, 219, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cell:hover:not(.hit):not(.miss):not(.ship) {
+            background: rgba(52, 152, 219, 0.4);
+            transform: scale(1.05);
+        }
+        
+        .cell.ship {
+            background: rgba(125, 60, 152, 0.5);
+            border-color: var(--ship);
+        }
+        
+        .cell.hit {
+            background: rgba(231, 76, 60, 0.8);
+            animation: fire 1s infinite;
+        }
+        
+        .cell.hit::after {
+            content: "💥";
+            font-size: 1.5rem;
+        }
+        
+        .cell.miss {
+            background: rgba(52, 152, 219, 0.8);
+        }
+        
+        .cell.miss::after {
+            content: "●";
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .cell.sunk {
+            background: rgba(52, 73, 94, 0.9);
+        }
+        
+        .cell.sunk::after {
+            content: "🚢";
+            font-size: 1.2rem;
+        }
+        
+        /* Панель кораблей */
+        .ships-panel {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(44, 62, 80, 0.7);
+            border-radius: 15px;
+        }
+        
+        .ship-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 15px;
+            background: rgba(52, 73, 94, 0.5);
+            border-radius: 10px;
+        }
+        
+        .ship-cell {
+            width: 25px;
+            height: 25px;
+            background: var(--ship);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .ship-info {
+            margin-left: 10px;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        /* Статистика */
+        .stats-screen {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: rgba(44, 62, 80, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1.2rem;
+            color: #bdc3c7;
+        }
+        
+        /* Настройки игры */
+        .settings-screen {
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .settings-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .setting-group {
+            background: rgba(44, 62, 80, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .setting-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+        
+        .setting-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--secondary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Приглашения */
+        .invite-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .invite-content {
+            background: rgba(44, 62, 80, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .invite-code {
+            font-size: 2.5rem;
+            font-weight: bold;
+            letter-spacing: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 10px;
+            color: var(--success);
+            font-family: monospace;
+        }
+        
+        /* Звуковые иконки */
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(44, 62, 80, 0.9);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Загрузчик */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .loader-spinner {
+            width: 80px;
+            height: 80px;
+            border: 8px solid rgba(52, 152, 219, 0.3);
+            border-top: 8px solid var(--secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .game-boards {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-board {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .social-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .auth-screen {
+                padding: 25px;
+            }
+            
+            .game-board {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+        
+        /* Волны фона */
+        .wave {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%230b4a6e" fill-opacity="0.3" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            z-index: -1;
+            animation: wave 10s infinite linear;
+        }
+        
+        .wave2 {
+            bottom: 10px;
+            opacity: 0.5;
+            animation: wave 15s infinite linear reverse;
+        }
+        
+        .wave3 {
+            bottom: 20px;
+            opacity: 0.2;
+            animation: wave 20s infinite linear;
+        }
+    </style>
+</head>
+<body>
+    <!-- Фоновые волны -->
+    <div class="wave"></div>
+    <div class="wave wave2"></div>
+    <div class="wave wave3"></div>
+    
+    <!-- Загрузчик -->
+    <div class="loader hidden">
+        <div class="loader-spinner"></div>
+        <p>Загрузка игры...</p>
+    </div>
+    
+    <!-- Точка входа в приложение -->
+    <div class="container">
+        <!-- Хедер (виден после авторизации) -->
+        <div class="header hidden" id="header">
+            <h1><i class="fas fa-anchor"></i> Sea Battle Online</h1>
+            <p class="subtitle">Классическая игра в современном исполнении</p>
+            
+            <div class="user-info">
+                <div>
+                    <span id="username-display">Гость</span>
+                    <span id="user-rating">Рейтинг: 1000</span>
+                </div>
+                <div>
+                    <button class="btn btn-primary" id="lobby-btn"><i class="fas fa-home"></i> Лобби</button>
+                    <button class="btn btn-warning" id="stats-btn"><i class="fas fa-chart-line"></i> Статистика</button>
+                    <button class="btn btn-danger" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Экран авторизации -->
+        <div class="auth-screen" id="auth-screen">
+            <h2 style="text-align: center; margin-bottom: 30px; color: var(--secondary);">Добро пожаловать в Sea Battle!</h2>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="login-tab">Вход</button>
+                <button class="auth-tab" id="register-tab">Регистрация</button>
+            </div>
+            
+            <div class="auth-form active" id="login-form">
+                <div class="form-group">
+                    <label for="login-username"><i class="fas fa-user"></i> Имя пользователя</label>
+                    <input type="text" id="login-username" placeholder="Введите ваш логин">
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password"><i class="fas fa-lock"></i> Пароль</label>
+                    <input type="password" id="login-password" placeholder="Введите ваш пароль">
+                </div>
+                
+                <button class="btn btn-primary btn-block" id="login-btn">Войти в игру</button>
+                <div class="auth-message" id="login-message"></div>
+            </div>
+            
+            <div class="auth-form" id="register-form">
+                <div class="form-group">
+                    <label for="register-username"><i class="fas fa-user"></i> Имя пользователя</label>
+                    <input type="text" id="register-username" placeholder="Придумайте логин (3-15 символов)">
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-password"><i class="fas fa-lock"></i> Пароль</label>
+                    <input type="password" id="register-password" placeholder="Придумайте пароль (минимум 6 символов)">
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-email"><i class="fas fa-envelope"></i> Email (опционально)</label>
+                    <input type="email" id="register-email" placeholder="example@mail.com">
+                </div>
+                
+                <button class="btn btn-success btn-block" id="register-btn">Зарегистрироваться</button>
+                <div class="auth-message" id="register-message"></div>
+            </div>
+        </div>
+        
+        <!-- Лобби -->
+        <div class="lobby-screen hidden" id="lobby-screen">
+            <h2 style="text-align: center; margin-bottom: 40px; color: var(--secondary);">Выберите режим игры</h2>
+            
+            <div class="game-modes">
+                <div class="mode-card" id="mode-single">
+                    <div class="mode-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>Игра против ИИ</h3>
+                    <p>Сразитесь с искусственным интеллектом. Доступно несколько уровней сложности.</p>
+                    <button class="btn btn-primary">Играть</button>
+                </div>
+                
+                <div class="mode-card" id="mode-online">
+                    <div class="mode-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3>Онлайн-игра</h3>
+                    <p>Сразитесь с реальными игроками со всего мира. Рейтинговые матчи.</p>
+                    <button class="btn btn-success">Найти соперника</button>
+                </div>
+                
+                <div class="mode-card" id="mode-friend">
+                    <div class="mode-icon">
+                        <i class="fas fa-user-friends"></i>
+                    </div>
+                    <h3>Игра с другом</h3>
+                    <p>Создайте приватную комнату и пригласите друга по коду приглашения.</p>
+                    <button class="btn btn-warning">Создать комнату</button>
+                </div>
+            </div>
+            
+            <div class="social-panel">
+                <div class="friends-list">
+                    <h3 class="panel-title"><i class="fas fa-users"></i> Друзья</h3>
+                    <div id="friends-container">
+                        <!-- Список друзей будет здесь -->
+                        <div class="friend-item">
+                            <div>
+                                <span class="friend-status online"></span>
+                                <span class="friend-name">SeaWolf</span>
+                            </div>
+                            <span class="friend-rating">1250</span>
+                        </div>
+                        <div class="friend-item">
+                            <div>
+                                <span class="friend-status ingame"></span>
+                                <span class="friend-name">Captain</span>
+                            </div>
+                            <span class="friend-rating">1420</span>
+                        </div>
+                        <div class="friend-item">
+                            <div>
+                                <span class="friend-status offline"></span>
+                                <span class="friend-name">PirateKing</span>
+                            </div>
+                            <span class="friend-rating">980</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: 15px; width: 100%;">Добавить друга</button>
+                </div>
+                
+                <div class="global-chat">
+                    <h3 class="panel-title"><i class="fas fa-comments"></i> Глобальный чат</h3>
+                    <div class="chat-messages" id="chat-messages">
+                        <!-- Сообщения чата будут здесь -->
+                        <div class="chat-message">
+                            <div class="sender">SeaWolf: <span class="message-time">10:25</span></div>
+                            <div class="message-text">Кто хочет сыграть в морской бой?</div>
+                        </div>
+                        <div class="chat-message own">
+                            <div class="sender">Вы: <span class="message-time">10:26</span></div>
+                            <div class="message-text">Я готов!</div>
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chat-input" placeholder="Введите сообщение...">
+                        <button class="btn btn-primary" id="send-chat-btn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Игровой экран -->
+        <div class="game-screen hidden" id="game-screen">
+            <div class="game-header">
+                <div class="game-info">
+                    <div class="game-status" id="game-status">Расстановка кораблей</div>
+                    <div class="game-turn" id="game-turn">Ваш ход</div>
+                    <div class="game-timer" id="game-timer">Время: <span id="timer-value">00:00</span></div>
+                </div>
+                
+                <div>
+                    <button class="btn btn-warning" id="surrender-btn"><i class="fas fa-flag"></i> Сдаться</button>
+                    <button class="btn btn-primary" id="back-to-lobby-btn"><i class="fas fa-home"></i> В лобби</button>
+                </div>
+            </div>
+            
+            <div class="game-boards">
+                <div class="board-container">
+                    <h3 class="board-title" id="player-board-title">Ваше поле</h3>
+                    <div class="game-board" id="player-board">
+                        <!-- Игровое поле игрока -->
+                    </div>
+                </div>
+                
+                <div class="board-container">
+                    <h3 class="board-title" id="opponent-board-title">Поле противника</h3>
+                    <div class="game-board" id="opponent-board">
+                        <!-- Игровое поле противника -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ships-panel">
+                <h3 style="width: 100%; text-align: center; color: var(--secondary); margin-bottom: 15px;">Ваши корабли</h3>
+                <div class="ship-item">
+                    <div class="ship-cell"></div>
+                    <div class="ship-cell"></div>
+                    <div class="ship-cell"></div>
+                    <div class="ship-cell"></div>
+                    <div class="ship-info">x1</div>
+                </div>
+                <div class="ship-item">
+                    <div class="ship-cell"></div>
+                    <div class="ship-cell"></div>
+                    <div class="ship-cell"></div>
+                    <div class="ship-info">x2</div>
+                </div>
+                <div class="ship-item">
+                    <div class="ship-cell"></div>
+                    <div class="ship-cell"></div>
+                    <div class="ship-info">x3</div>
+                </div>
+                <div class="ship-item">
+                    <div class="ship-cell"></div>
+                    <div class="ship-info">x4</div>
+                </div>
+            </div>
+            
+            <div id="placement-controls" style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-success" id="random-placement-btn"><i class="fas fa-random"></i> Авторасстановка</button>
+                <button class="btn btn-primary" id="rotate-ship-btn"><i class="fas fa-redo"></i> Повернуть корабль</button>
+                <button class="btn btn-warning" id="start-game-btn" class="hidden"><i class="fas fa-play"></i> Начать игру</button>
+            </div>
+        </div>
+        
+        <!-- Экран статистики -->
+        <div class="stats-screen hidden" id="stats-screen">
+            <h2 style="text-align: center; margin-bottom: 40px; color: var(--secondary);">Ваша статистика</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-games">0</div>
+                    <div class="stat-label">Всего игр</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="wins">0</div>
+                    <div class="stat-label">Побед</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="losses">0</div>
+                    <div class="stat-label">Поражений</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="win-rate">0%</div>
+                    <div class="stat-label">Процент побед</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="rating">1000</div>
+                    <div class="stat-label">Рейтинг</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="best-streak">0</div>
+                    <div class="stat-label">Лучшая серия</div>
+                </div>
+            </div>
+            
+            <h3 style="color: var(--secondary); margin: 40px 0 20px;">История игр</h3>
+            <div id="game-history" style="background: rgba(44, 62, 80, 0.7); border-radius: 15px; padding: 20px;">
+                <!-- История игр будет здесь -->
+                <div style="text-align: center; padding: 20px; color: #bdc3c7;">
+                    История игр пуста
+                </div>
+            </div>
+        </div>
+        
+        <!-- Модальное окно приглашения -->
+        <div class="invite-modal hidden" id="invite-modal">
+            <div class="invite-content">
+                <h2 style="color: var(--secondary); margin-bottom: 20px;">Пригласить друга</h2>
+                <p>Поделитесь этим кодом с другом, чтобы он мог присоединиться к игре:</p>
+                <div class="invite-code" id="invite-code">ABCD123</div>
+                <p style="margin-bottom: 30px; color: #bdc3c7;">Код действителен в течение 10 минут</p>
+                <button class="btn btn-primary" id="copy-invite-btn"><i class="fas fa-copy"></i> Копировать код</button>
+                <button class="btn btn-danger" id="close-invite-btn" style="margin-left: 15px;">Закрыть</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Кнопка звука -->
+    <div class="sound-toggle" id="sound-toggle">
+        <i class="fas fa-volume-up"></i>
+    </div>
+    
+    <!-- Аудио элементы -->
+    <audio id="shot-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-laser-gun-shot-1678.mp3" preload="auto"></audio>
+    <audio id="hit-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-explosion-2759.mp3" preload="auto"></audio>
+    <audio id="miss-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-water-splash-1332.mp3" preload="auto"></audio>
+    <audio id="sunk-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-ship-horn-1250.mp3" preload="auto"></audio>
+    <audio id="win-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" preload="auto"></audio>
+    <audio id="lose-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-losing-bleeps-2026.mp3" preload="auto"></audio>
+    <audio id="click-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" preload="auto"></audio>
+
+    <!-- Основной JavaScript код -->
+    <script>
+        // Глобальные переменные
+        let currentUser = null;
+        let gameState = {
+            mode: null, // 'single', 'online', 'friend'
+            status: 'setup', // 'setup', 'player_turn', 'opponent_turn', 'ended'
+            playerBoard: [],
+            opponentBoard: [],
+            playerShips: [],
+            opponentShips: [],
+            placedShips: 0,
+            currentShipSize: 4,
+            shipOrientation: 'horizontal', // 'horizontal' или 'vertical'
+            selectedShip: null,
+            gameTime: 0,
+            timerInterval: null,
+            opponent: null,
+            roomId: null,
+            isSoundOn: true
+        };
+        
+        // Звуки
+        const sounds = {
+            shot: document.getElementById('shot-sound'),
+            hit: document.getElementById('hit-sound'),
+            miss: document.getElementById('miss-sound'),
+            sunk: document.getElementById('sunk-sound'),
+            win: document.getElementById('win-sound'),
+            lose: document.getElementById('lose-sound'),
+            click: document.getElementById('click-sound')
+        };
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+        
+        function initApp() {
+            // Проверяем, есть ли сохраненный пользователь
+            const savedUser = localStorage.getItem('seaBattleUser');
+            if (savedUser) {
+                try {
+                    currentUser = JSON.parse(savedUser);
+                    showScreen('lobby');
+                    updateUserDisplay();
+                } catch(e) {
+                    console.error('Ошибка при загрузке пользователя:', e);
+                    showScreen('auth');
+                }
+            } else {
+                showScreen('auth');
+            }
+            
+            // Инициализация игровых полей
+            initGameBoards();
+            
+            // Инициализация обработчиков событий
+            initEventListeners();
+            
+            // Скрываем загрузчик
+            setTimeout(() => {
+                document.querySelector('.loader').classList.add('hidden');
+            }, 1000);
+        }
+        
+        function initEventListeners() {
+            // Авторизация
+            document.getElementById('login-tab').addEventListener('click', () => switchAuthTab('login'));
+            document.getElementById('register-tab').addEventListener('click', () => switchAuthTab('register'));
+            document.getElementById('login-btn').addEventListener('click', login);
+            document.getElementById('register-btn').addEventListener('click', register);
+            
+            // Лобби
+            document.getElementById('lobby-btn').addEventListener('click', () => showScreen('lobby'));
+            document.getElementById('stats-btn').addEventListener('click', () => {
+                loadStats();
+                showScreen('stats');
+            });
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            
+            // Режимы игры
+            document.getElementById('mode-single').addEventListener('click', () => startGame('single'));
+            document.getElementById('mode-online').addEventListener('click', findOnlineOpponent);
+            document.getElementById('mode-friend').addEventListener('click', createFriendRoom);
+            
+            // Игра
+            document.getElementById('back-to-lobby-btn').addEventListener('click', () => {
+                if (confirm('Вы уверены, что хотите выйти из игры?')) {
+                    resetGame();
+                    showScreen('lobby');
+                }
+            });
+            document.getElementById('surrender-btn').addEventListener('click', surrender);
+            document.getElementById('random-placement-btn').addEventListener('click', placeShipsRandomly);
+            document.getElementById('rotate-ship-btn').addEventListener('click', rotateShip);
+            document.getElementById('start-game-btn').addEventListener('click', startBattle);
+            
+            // Чат
+            document.getElementById('send-chat-btn').addEventListener('click', sendChatMessage);
+            document.getElementById('chat-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendChatMessage();
+            });
+            
+            // Приглашения
+            document.getElementById('copy-invite-btn').addEventListener('click', copyInviteCode);
+            document.getElementById('close-invite-btn').addEventListener('click', () => {
+                document.getElementById('invite-modal').classList.add('hidden');
+            });
+            
+            // Звук
+            document.getElementById('sound-toggle').addEventListener('click', toggleSound);
+        }
+        
+        // Функции авторизации
+        function switchAuthTab(tab) {
+            document.getElementById('login-tab').classList.toggle('active', tab === 'login');
+            document.getElementById('register-tab').classList.toggle('active', tab === 'register');
+            document.getElementById('login-form').classList.toggle('active', tab === 'login');
+            document.getElementById('register-form').classList.toggle('active', tab === 'register');
+            playSound('click');
+        }
+        
+        function login() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const messageEl = document.getElementById('login-message');
+            
+            if (!username || !password) {
+                showAuthMessage('Заполните все поля', 'error', messageEl);
+                return;
+            }
+            
+            // В реальном приложении здесь был бы запрос к серверу
+            // Для демо используем localStorage
+            const users = JSON.parse(localStorage.getItem('seaBattleUsers') || '{}');
+            
+            if (!users[username]) {
+                showAuthMessage('Пользователь не найден', 'error', messageEl);
+                return;
+            }
+            
+            if (users[username].password !== password) {
+                showAuthMessage('Неверный пароль', 'error', messageEl);
+                return;
+            }
+            
+            // Успешный вход
+            currentUser = {
+                username,
+                email: users[username].email,
+                rating: users[username].rating || 1000,
+                stats: users[username].stats || { wins: 0, losses: 0, games: 0 }
+            };
+            
+            localStorage.setItem('seaBattleUser', JSON.stringify(currentUser));
+            showAuthMessage('Успешный вход!', 'success', messageEl);
+            playSound('win');
+            
+            setTimeout(() => {
+                showScreen('lobby');
+                updateUserDisplay();
+            }, 1500);
+        }
+        
+        function register() {
+            const username = document.getElementById('register-username').value.trim();
+            const password = document.getElementById('register-password').value;
+            const email = document.getElementById('register-email').value.trim();
+            const messageEl = document.getElementById('register-message');
+            
+            if (!username || !password) {
+                showAuthMessage('Заполните обязательные поля', 'error', messageEl);
+                return;
+            }
+            
+            if (username.length < 3 || username.length > 15) {
+                showAuthMessage('Имя пользователя должно быть от 3 до 15 символов', 'error', messageEl);
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAuthMessage('Пароль должен содержать минимум 6 символов', 'error', messageEl);
+                return;
+            }
+            
+            // Проверяем, существует ли пользователь
+            const users = JSON.parse(localStorage.getItem('seaBattleUsers') || '{}');
+            
+            if (users[username]) {
+                showAuthMessage('Пользователь уже существует', 'error', messageEl);
+                return;
+            }
+            
+            // Создаем нового пользователя
+            users[username] = {
+                password,
+                email: email || '',
+                rating: 1000,
+                stats: { wins: 0, losses: 0, games: 0 },
+                joined: new Date().toISOString()
+            };
+            
+            localStorage.setItem('seaBattleUsers', JSON.stringify(users));
+            
+            // Автоматически входим
+            currentUser = {
+                username,
+                email: email || '',
+                rating: 1000,
+                stats: { wins: 0, losses: 0, games: 0 }
+            };
+            
+            localStorage.setItem('seaBattleUser', JSON.stringify(currentUser));
+            showAuthMessage('Регистрация успешна!', 'success', messageEl);
+            playSound('win');
+            
+            setTimeout(() => {
+                showScreen('lobby');
+                updateUserDisplay();
+            }, 1500);
+        }
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('seaBattleUser');
+            showScreen('auth');
+            playSound('click');
+        }
+        
+        function showAuthMessage(text, type, element) {
+            element.textContent = text;
+            element.className = `auth-message ${type}`;
+            playSound(type === 'success' ? 'win' : 'lose');
+        }
+        
+        // Функции интерфейса
+        function showScreen(screen) {
+            // Скрываем все экраны
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('stats-screen').classList.add('hidden');
+            document.getElementById('header').classList.add('hidden');
+            
+            // Показываем нужный экран
+            if (screen === 'auth') {
+                document.getElementById('auth-screen').classList.remove('hidden');
+            } else {
+                document.getElementById('header').classList.remove('hidden');
+                document.getElementById(`${screen}-screen`).classList.remove('hidden');
+            }
+            
+            playSound('click');
+        }
+        
+        function updateUserDisplay() {
+            if (currentUser) {
+                document.getElementById('username-display').textContent = currentUser.username;
+                document.getElementById('user-rating').textContent = `Рейтинг: ${currentUser.rating}`;
+            }
+        }
+        
+        // Игровые функции
+        function initGameBoards() {
+            // Инициализация пустых полей 10x10
+            gameState.playerBoard = createEmptyBoard();
+            gameState.opponentBoard = createEmptyBoard();
+            
+            // Создаем клетки для поля игрока
+            const playerBoard = document.getElementById('player-board');
+            playerBoard.innerHTML = '';
+            
+            for (let row = 0; row < 10; row++) {
+                for (let col = 0; col < 10; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    cell.addEventListener('click', () => handlePlayerBoardClick(row, col));
+                    playerBoard.appendChild(cell);
+                }
+            }
+            
+            // Создаем клетки для поля противника
+            const opponentBoard = document.getElementById('opponent-board');
+            opponentBoard.innerHTML = '';
+            
+            for (let row = 0; row < 10; row++) {
+                for (let col = 0; col < 10; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    cell.addEventListener('click', () => handleOpponentBoardClick(row, col));
+                    opponentBoard.appendChild(cell);
+                }
+            }
+        }
+        
+        function createEmptyBoard() {
+            const board = [];
+            for (let i = 0; i < 10; i++) {
+                board.push(Array(10).fill(0)); // 0 - пустая клетка
+            }
+            return board;
+        }
+        
+        function startGame(mode) {
+            gameState.mode = mode;
+            gameState.status = 'setup';
+            gameState.placedShips = 0;
+            gameState.currentShipSize = 4;
+            gameState.shipOrientation = 'horizontal';
+            
+            // Очищаем поля
+            initGameBoards();
+            
+            // Сбрасываем корабли
+            gameState.playerShips = [
+                { size: 4, positions: [], sunk: false },
+                { size: 3, positions: [], sunk: false },
+                { size: 3, positions: [], sunk: false },
+                { size: 2, positions: [], sunk: false },
+                { size: 2, positions: [], sunk: false },
+                { size: 2, positions: [], sunk: false },
+                { size: 1, positions: [], sunk: false },
+                { size: 1, positions: [], sunk: false },
+                { size: 1, positions: [], sunk: false },
+                { size: 1, positions: [], sunk: false }
+            ];
+            
+            // Для противника
+            gameState.opponentShips = [
+                { size: 4, positions: [], sunk: false },
+                { size: 3, positions: [], sunk: false },
+                { size: 3, positions: [], sunk: false },
+                { size: 2, positions: [], sunk: false },
+                { size: 2, positions: [], sunk: false },
+                { size: 2, positions: [], sunk: false },
+                { size: 1, positions: [], sunk: false },
+                { size: 1, positions: [], sunk: false },
+                { size: 1, positions: [], sunk: false },
+                { size: 1, positions: [], sunk: false }
+            ];
+            
+            // Обновляем интерфейс
+            document.getElementById('game-status').textContent = 'Расстановка кораблей';
+            document.getElementById('game-turn').textContent = 'Разместите ваши корабли';
+            document.getElementById('start-game-btn').classList.add('hidden');
+            
+            if (mode === 'single') {
+                document.getElementById('opponent-board-title').textContent = 'Поле ИИ';
+                // Автоматическая расстановка для ИИ
+                placeShipsForOpponent();
+            }
+            
+            showScreen('game');
+            playSound('click');
+        }
+        
+        function handlePlayerBoardClick(row, col) {
+            if (gameState.status !== 'setup') return;
+            
+            const shipSize = getCurrentShipSize();
+            if (!shipSize) return;
+            
+            if (canPlaceShip(row, col, shipSize, gameState.shipOrientation)) {
+                placeShip(row, col, shipSize, gameState.shipOrientation);
+                playSound('shot');
+                
+                // Проверяем, все ли корабли размещены
+                if (gameState.placedShips === 10) {
+                    document.getElementById('start-game-btn').classList.remove('hidden');
+                    document.getElementById('game-turn').textContent = 'Все корабли размещены! Нажмите "Начать игру"';
+                }
+            } else {
+                // Визуальная обратная связь о невозможности размещения
+                const cell = document.querySelector(`#player-board .cell[data-row="${row}"][data-col="${col}"]`);
+                cell.style.backgroundColor = 'rgba(231, 76, 60, 0.5)';
+                setTimeout(() => {
+                    cell.style.backgroundColor = '';
+                }, 300);
+                playSound('lose');
+            }
+        }
+        
+        function getCurrentShipSize() {
+            // Находим следующий неразмещенный корабль
+            for (const ship of gameState.playerShips) {
+                if (ship.positions.length === 0) {
+                    return ship.size;
+                }
+            }
+            return null;
+        }
+        
+        function canPlaceShip(row, col, size, orientation) {
+            if (orientation === 'horizontal') {
+                if (col + size > 10) return false;
+                for (let c = col; c < col + size; c++) {
+                    if (gameState.playerBoard[row][c] !== 0) return false;
+                    // Проверяем соседние клетки
+                    for (let r = Math.max(0, row-1); r <= Math.min(9, row+1); r++) {
+                        for (let c2 = Math.max(0, c-1); c2 <= Math.min(9, c+1); c2++) {
+                            if (gameState.playerBoard[r][c2] !== 0) return false;
+                        }
+                    }
+                }
+            } else {
+                if (row + size > 10) return false;
+                for (let r = row; r < row + size; r++) {
+                    if (gameState.playerBoard[r][col] !== 0) return false;
+                    // Проверяем соседние клетки
+                    for (let r2 = Math.max(0, r-1); r2 <= Math.min(9, r+1); r2++) {
+                        for (let c = Math.max(0, col-1); c <= Math.min(9, col+1); c++) {
+                            if (gameState.playerBoard[r2][c] !== 0) return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+        
+        function placeShip(row, col, size, orientation) {
+            const shipIndex = gameState.playerShips.findIndex(ship => ship.size === size && ship.positions.length === 0);
+            if (shipIndex === -1) return;
+            
+            const positions = [];
+            
+            if (orientation === 'horizontal') {
+                for (let c = col; c < col + size; c++) {
+                    gameState.playerBoard[row][c] = 1; // 1 - часть корабля
+                    positions.push({row, col: c});
+                    
+                    // Обновляем отображение
+                    const cell = document.querySelector(`#player-board .cell[data-row="${row}"][data-col="${c}"]`);
+                    cell.classList.add('ship');
+                }
+            } else {
+                for (let r = row; r < row + size; r++) {
+                    gameState.playerBoard[r][col] = 1;
+                    positions.push({row: r, col});
+                    
+                    const cell = document.querySelector(`#player-board .cell[data-row="${r}"][data-col="${col}"]`);
+                    cell.classList.add('ship');
+                }
+            }
+            
+            gameState.playerShips[shipIndex].positions = positions;
+            gameState.placedShips++;
+        }
+        
+        function placeShipsRandomly() {
+            // Очищаем поле
+            initGameBoards();
+            gameState.playerBoard = createEmptyBoard();
+            gameState.placedShips = 0;
+            
+            // Размещаем корабли случайным образом
+            const shipSizes = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
+            
+            for (const size of shipSizes) {
+                let placed = false;
+                let attempts = 0;
+                
+                while (!placed && attempts < 100) {
+                    const row = Math.floor(Math.random() * 10);
+                    const col = Math.floor(Math.random() * 10);
+                    const orientation = Math.random() > 0.5 ? 'horizontal' : 'vertical';
+                    
+                    if (canPlaceShip(row, col, size, orientation)) {
+                        placeShip(row, col, size, orientation);
+                        placed = true;
+                    }
+                    attempts++;
+                }
+                
+                if (!placed) {
+                    // Если не удалось разместить, начинаем заново
+                    placeShipsRandomly();
+                    return;
+                }
+            }
+            
+            document.getElementById('start-game-btn').classList.remove('hidden');
+            document.getElementById('game-turn').textContent = 'Корабли размещены автоматически! Нажмите "Начать игру"';
+            playSound('win');
+        }
+        
+        function rotateShip() {
+            gameState.shipOrientation = gameState.shipOrientation === 'horizontal' ? 'vertical' : 'horizontal';
+            playSound('click');
+            
+            // Визуальная обратная связь
+            const btn = document.getElementById('rotate-ship-btn');
+            btn.style.transform = 'rotate(90deg)';
+            setTimeout(() => {
+                btn.style.transform = '';
+            }, 300);
+        }
+        
+        function placeShipsForOpponent() {
+            gameState.opponentBoard = createEmptyBoard();
+            const shipSizes = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
+            let shipIndex = 0;
+            
+            for (const size of shipSizes) {
+                let placed = false;
+                let attempts = 0;
+                
+                while (!placed && attempts < 100) {
+                    const row = Math.floor(Math.random() * 10);
+                    const col = Math.floor(Math.random() * 10);
+                    const orientation = Math.random() > 0.5 ? 'horizontal' : 'vertical';
+                    
+                    if (canPlaceShipOpponent(row, col, size, orientation)) {
+                        // Размещаем корабль на поле противника
+                        if (orientation === 'horizontal') {
+                            for (let c = col; c < col + size; c++) {
+                                gameState.opponentBoard[row][c] = 1;
+                                gameState.opponentShips[shipIndex].positions.push({row, col: c});
+                            }
+                        } else {
+                            for (let r = row; r < row + size; r++) {
+                                gameState.opponentBoard[r][col] = 1;
+                                gameState.opponentShips[shipIndex].positions.push({row: r, col});
+                            }
+                        }
+                        placed = true;
+                        shipIndex++;
+                    }
+                    attempts++;
+                }
+            }
+        }
+        
+        function canPlaceShipOpponent(row, col, size, orientation) {
+            if (orientation === 'horizontal') {
+                if (col + size > 10) return false;
+                for (let c = col; c < col + size; c++) {
+                    if (gameState.opponentBoard[row][c] !== 0) return false;
+                    // Проверяем соседние клетки
+                    for (let r = Math.max(0, row-1); r <= Math.min(9, row+1); r++) {
+                        for (let c2 = Math.max(0, c-1); c2 <= Math.min(9, c+1); c2++) {
+                            if (gameState.opponentBoard[r][c2] !== 0) return false;
+                        }
+                    }
+                }
+            } else {
+                if (row + size > 10) return false;
+                for (let r = row; r < row + size; r++) {
+                    if (gameState.opponentBoard[r][col] !== 0) return false;
+                    // Проверяем соседние клетки
+                    for (let r2 = Math.max(0, r-1); r2 <= Math.min(9, r+1); r2++) {
+                        for (let c = Math.max(0, col-1); c <= Math.min(9, col+1); c++) {
+                            if (gameState.opponentBoard[r2][c] !== 0) return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+        
+        function startBattle() {
+            gameState.status = 'player_turn';
+            document.getElementById('game-status').textContent = 'Ваш ход';
+            document.getElementById('game-turn').textContent = 'Атакуйте поле противника';
+            document.getElementById('start-game-btn').classList.add('hidden');
+            
+            // Запускаем таймер
+            gameState.gameTime = 0;
+            startTimer();
+            
+            playSound('win');
+        }
+        
+        function handleOpponentBoardClick(row, col) {
+            if (gameState.status !== 'player_turn') return;
+            
+            // Проверяем, не стреляли ли уже в эту клетку
+            const cell = document.querySelector(`#opponent-board .cell[data-row="${row}"][data-col="${col}"]`);
+            if (cell.classList.contains('hit') || cell.classList.contains('miss')) {
+                return;
+            }
+            
+            // Делаем выстрел
+            playSound('shot');
+            const isHit = gameState.opponentBoard[row][col] === 1;
+            
+            if (isHit) {
+                cell.classList.add('hit');
+                gameState.opponentBoard[row][col] = 2; // 2 - попадание
+                playSound('hit');
+                
+                // Проверяем, потоплен ли корабль
+                const ship = gameState.opponentShips.find(s => 
+                    s.positions.some(pos => pos.row === row && pos.col === col)
+                );
+                
+                if (ship) {
+                    const hitPos = ship.positions.findIndex(pos => pos.row === row && pos.col === col);
+                    if (hitPos !== -1) {
+                        ship.positions[hitPos].hit = true;
+                        
+                        // Проверяем, потоплен ли весь корабль
+                        if (ship.positions.every(pos => pos.hit)) {
+                            ship.sunk = true;
+                            playSound('sunk');
+                            
+                            // Подсвечиваем потопленный корабль
+                            for (const pos of ship.positions) {
+                                const sunkCell = document.querySelector(
+                                    `#opponent-board .cell[data-row="${pos.row}"][data-col="${pos.col}"]`
+                                );
+                                sunkCell.classList.add('sunk');
+                            }
+                            
+                            // Проверяем, потоплены ли все корабли
+                            if (gameState.opponentShips.every(s => s.sunk)) {
+                                endGame(true);
+                                return;
+                            }
+                        }
+                    }
+                }
+                
+                // Если попали, ход остается у игрока
+                document.getElementById('game-turn').textContent = 'Попадание! Продолжайте атаку';
+            } else {
+                cell.classList.add('miss');
+                gameState.opponentBoard[row][col] = 3; // 3 - промах
+                playSound('miss');
+                
+                // Передаем ход противнику
+                gameState.status = 'opponent_turn';
+                document.getElementById('game-status').textContent = 'Ход противника';
+                document.getElementById('game-turn').textContent = 'Противник думает...';
+                
+                // В режиме одиночной игры ИИ делает ход
+                if (gameState.mode === 'single') {
+                    setTimeout(makeAIMove, 1000);
+                }
+            }
+        }
+        
+        function makeAIMove() {
+            if (gameState.status !== 'opponent_turn') return;
+            
+            // "Умный" ИИ: сначала ищет раненый корабль, потом стреляет случайно
+            let row, col;
+            let found = false;
+            
+            // Ищем раненый корабль
+            for (let r = 0; r < 10 && !found; r++) {
+                for (let c = 0; c < 10 && !found; c++) {
+                    if (gameState.playerBoard[r][c] === 2) { // Попадание
+                        // Проверяем соседние клетки
+                        const directions = [[-1,0], [1,0], [0,-1], [0,1]];
+                        for (const [dr, dc] of directions) {
+                            const nr = r + dr;
+                            const nc = c + dc;
+                            if (nr >= 0 && nr < 10 && nc >= 0 && nc < 10) {
+                                if (gameState.playerBoard[nr][nc] === 0) { // Еще не стреляли
+                                    row = nr;
+                                    col = nc;
+                                    found = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Если не нашли раненый корабль, стреляем случайно
+            if (!found) {
+                let emptyCells = [];
+                for (let r = 0; r < 10; r++) {
+                    for (let c = 0; c < 10; c++) {
+                        if (gameState.playerBoard[r][c] === 0) {
+                            emptyCells.push({r, c});
+                        }
+                    }
+                }
+                
+                if (emptyCells.length === 0) return;
+                
+                const randomIndex = Math.floor(Math.random() * emptyCells.length);
+                row = emptyCells[randomIndex].r;
+                col = emptyCells[randomIndex].c;
+            }
+            
+            // Делаем выстрел
+            const cell = document.querySelector(`#player-board .cell[data-row="${row}"][data-col="${col}"]`);
+            const isHit = gameState.playerBoard[row][col] === 1;
+            
+            playSound('shot');
+            
+            if (isHit) {
+                cell.classList.add('hit');
+                gameState.playerBoard[row][col] = 2;
+                playSound('hit');
+                
+                // Проверяем, потоплен ли корабль
+                const ship = gameState.playerShips.find(s => 
+                    s.positions.some(pos => pos.row === row && pos.col === col)
+                );
+                
+                if (ship) {
+                    const hitPos = ship.positions.findIndex(pos => pos.row === row && pos.col === col);
+                    if (hitPos !== -1) {
+                        ship.positions[hitPos].hit = true;
+                        
+                        if (ship.positions.every(pos => pos.hit)) {
+                            ship.sunk = true;
+                            playSound('sunk');
+                            
+                            for (const pos of ship.positions) {
+                                const sunkCell = document.querySelector(
+                                    `#player-board .cell[data-row="${pos.row}"][data-col="${pos.col}"]`
+                                );
+                                sunkCell.classList.add('sunk');
+                            }
+                            
+                            if (gameState.playerShips.every(s => s.sunk)) {
+                                endGame(false);
+                                return;
+                            }
+                        }
+                    }
+                }
+                
+                // ИИ продолжает ход, если попал
+                setTimeout(makeAIMove, 1000);
+            } else {
+                cell.classList.add('miss');
+                gameState.playerBoard[row][col] = 3;
+                playSound('miss');
+                
+                // Передаем ход игроку
+                gameState.status = 'player_turn';
+                document.getElementById('game-status').textContent = 'Ваш ход';
+                document.getElementById('game-turn').textContent = 'Атакуйте поле противника';
+            }
+        }
+        
+        function startTimer() {
+            clearInterval(gameState.timerInterval);
+            gameState.timerInterval = setInterval(() => {
+                gameState.gameTime++;
+                const minutes = Math.floor(gameState.gameTime / 60);
+                const seconds = gameState.gameTime % 60;
+                document.getElementById('timer-value').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        function endGame(isWin) {
+            clearInterval(gameState.timerInterval);
+            gameState.status = 'ended';
+            
+            if (isWin) {
+                document.getElementById('game-status').textContent = 'ПОБЕДА!';
+                document.getElementById('game-turn').textContent = 'Вы потопили все корабли противника!';
+                playSound('win');
+                
+                // Обновляем статистику
+                if (currentUser) {
+                    currentUser.stats.wins = (currentUser.stats.wins || 0) + 1;
+                    currentUser.stats.games = (currentUser.stats.games || 0) + 1;
+                    currentUser.rating += 25;
+                    saveUserStats();
+                }
+            } else {
+                document.getElementById('game-status').textContent = 'ПОРАЖЕНИЕ';
+                document.getElementById('game-turn').textContent = 'Все ваши корабли потоплены';
+                playSound('lose');
+                
+                if (currentUser) {
+                    currentUser.stats.losses = (currentUser.stats.losses || 0) + 1;
+                    currentUser.stats.games = (currentUser.stats.games || 0) + 1;
+                    currentUser.rating = Math.max(0, currentUser.rating - 15);
+                    saveUserStats();
+                }
+            }
+            
+            // Показываем кнопку возврата в лобби
+            setTimeout(() => {
+                alert(isWin ? '🎉 Поздравляем с победой!' : '😢 Вы проиграли. Попробуйте еще раз!');
+            }, 500);
+        }
+        
+        function surrender() {
+            if (confirm('Вы уверены, что хотите сдаться?')) {
+                endGame(false);
+            }
+        }
+        
+        function resetGame() {
+            clearInterval(gameState.timerInterval);
+            gameState = {
+                mode: null,
+                status: 'setup',
+                playerBoard: [],
+                opponentBoard: [],
+                playerShips: [],
+                opponentShips: [],
+                placedShips: 0,
+                currentShipSize: 4,
+                shipOrientation: 'horizontal',
+                selectedShip: null,
+                gameTime: 0,
+                timerInterval: null,
+                opponent: null,
+                roomId: null,
+                isSoundOn: gameState.isSoundOn
+            };
+        }
+        
+        // Онлайн-функции (симуляция)
+        function findOnlineOpponent() {
+            alert('Поиск онлайн-соперника...\n\nВ демо-версии эта функция недоступна. Выберите игру против ИИ.');
+            playSound('click');
+        }
+        
+        function createFriendRoom() {
+            // Генерируем случайный код
+            const code = Math.random().toString(36).substring(2, 9).toUpperCase();
+            document.getElementById('invite-code').textContent = code;
+            document.getElementById('invite-modal').classList.remove('hidden');
+            playSound('win');
+        }
+        
+        function copyInviteCode() {
+            const code = document.getElementById('invite-code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Код скопирован в буфер обмена!');
+            });
+            playSound('click');
+        }
+        
+        // Чат
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message || !currentUser) return;
+            
+            const chatMessages = document.getElementById('chat-messages');
+            const messageElement = document.createElement('div');
+            messageElement.className = 'chat-message own';
+            
+            const now = new Date();
+            const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            messageElement.innerHTML = `
+                <div class="sender">Вы: <span class="message-time">${time}</span></div>
+                <div class="message-text">${message}</div>
+            `;
+            
+            chatMessages.appendChild(messageElement);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            input.value = '';
+            
+            playSound('click');
+        }
+        
+        // Статистика
+        function loadStats() {
+            if (!currentUser) return;
+            
+            const stats = currentUser.stats || { wins: 0, losses: 0, games: 0 };
+            const totalGames = stats.games || 0;
+            const wins = stats.wins || 0;
+            const losses = stats.losses || 0;
+            const winRate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
+            
+            document.getElementById('total-games').textContent = totalGames;
+            document.getElementById('wins').textContent = wins;
+            document.getElementById('losses').textContent = losses;
+            document.getElementById('win-rate').textContent = `${winRate}%`;
+            document.getElementById('rating').textContent = currentUser.rating || 1000;
+            document.getElementById('best-streak').textContent = stats.bestStreak || 0;
+        }
+        
+        function saveUserStats() {
+            if (!currentUser) return;
+            
+            // Сохраняем обновленные данные пользователя
+            localStorage.setItem('seaBattleUser', JSON.stringify(currentUser));
+            
+            // Обновляем в общем списке пользователей
+            const users = JSON.parse(localStorage.getItem('seaBattleUsers') || '{}');
+            if (users[currentUser.username]) {
+                users[currentUser.username].rating = currentUser.rating;
+                users[currentUser.username].stats = currentUser.stats;
+                localStorage.setItem('seaBattleUsers', JSON.stringify(users));
+            }
+            
+            updateUserDisplay();
+        }
+        
+        // Звук
+        function playSound(soundName) {
+            if (!gameState.isSoundOn) return;
+            
+            const sound = sounds[soundName];
+            if (sound) {
+                sound.currentTime = 0;
+                sound.play().catch(e => console.log('Ошибка воспроизведения звука:', e));
+            }
+        }
+        
+        function toggleSound() {
+            gameState.isSoundOn = !gameState.isSoundOn;
+            const icon = document.querySelector('#sound-toggle i');
+            
+            if (gameState.isSoundOn) {
+                icon.className = 'fas fa-volume-up';
+                playSound('click');
+            } else {
+                icon.className = 'fas fa-volume-mute';
+            }
+        }
+        
+        // Инициализация при загрузке
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
